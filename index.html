@@ -1,0 +1,303 @@
+
+
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mascara Mandalorian</title>
+
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        'sonic-dark': '#121212',
+        'sonic-surface': '#1e1e1e',
+        'sonic-neon': '#39FF14',
+        'sonic-gray': '#2a2a2a',
+        'sonic-muted': '#a0a0a0'
+      }
+    }
+  }
+}
+</script>
+
+<style>
+.material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 48}
+.card{background:#1e1e1e;border:1px solid #2a2a2a;border-radius:1.25rem}
+.no-scrollbar::-webkit-scrollbar{display:none}.no-scrollbar{-ms-overflow-style:none;scrollbar-width:none}
+.color-wheel-container{position:relative;width:240px;height:240px;border-radius:50%;background:conic-gradient(#ff0000,#ff8000,#ffff00,#80ff00,#00ff00,#00ff80,#00ffff,#0080ff,#0000ff,#8000ff,#ff00ff,#ff0080,#ff0000);cursor:pointer}
+.color-wheel-inner{position:absolute;inset:22px;background:#1e1e1e;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1px solid #2a2a2a}
+.color-selector{position:absolute;width:24px;height:24px;background:white;border:3px solid #39FF14;border-radius:50%;box-shadow:0 0 18px rgba(57,255,20,.9);top:0;left:50%;transform:translate(-50%,-50%);z-index:10}
+.light-glow{filter:drop-shadow(0 0 18px currentColor);transition:.2s}.disabled-overlay{pointer-events:none;opacity:.35;filter:grayscale(.6)}.wheel-disabled{opacity:.3;pointer-events:none;filter:grayscale(.8)}
+@keyframes radar-pulse{0%{transform:scale(.8);opacity:.8}100%{transform:scale(1.6);opacity:0}}.radar-ring{animation:radar-pulse 2s infinite ease-out}
+</style>
+</head>
+<body class="bg-sonic-dark text-white font-sans min-h-screen pb-10">
+
+<header class="p-6">
+  <div class="flex items-center justify-between gap-4">
+    <div>
+      <h1 class="text-sonic-neon font-bold text-xl">Mascara Mandalorian</h1>
+      <p class="text-sonic-muted text-sm mt-1">Bluetooth Audio & LED Control</p>
+    </div>
+    <div id="wifi-status" class="w-11 h-11 rounded-full bg-sonic-surface flex items-center justify-center">
+      <span id="wifi-icon" class="material-symbols-outlined text-sonic-neon">wifi</span>
+    </div>
+  </div>
+</header>
+
+<main class="p-4 max-w-md mx-auto flex flex-col gap-6">
+
+<section id="connection-area">
+  <div id="state-disconnected" class="hidden">
+    <button onclick="connectBluetooth()" class="w-full bg-sonic-neon text-black py-4 px-6 rounded-2xl font-bold flex items-center justify-center gap-3 active:scale-95 transition">
+      <span class="material-symbols-outlined">bluetooth_searching</span>Vincular Dispositivo
+    </button>
+  </div>
+
+  <div id="state-scanning" class="card p-6 hidden">
+    <div class="flex flex-col items-center gap-6">
+      <div class="relative w-24 h-24 flex items-center justify-center">
+        <div class="absolute inset-0 bg-sonic-neon/20 rounded-full radar-ring"></div>
+        <div class="absolute inset-0 bg-sonic-neon/10 rounded-full radar-ring" style="animation-delay:1s"></div>
+        <div class="w-12 h-12 bg-sonic-neon rounded-full flex items-center justify-center text-black z-10"><span class="material-symbols-outlined animate-pulse">bluetooth</span></div>
+      </div>
+      <div class="text-center"><h3 class="font-bold text-lg">Conectando...</h3><p class="text-sonic-muted text-sm">Estableciendo vínculo seguro con ESP32</p></div>
+      <div id="found-devices-list" class="w-full space-y-2 hidden">
+        <p class="text-xs font-bold text-sonic-muted uppercase tracking-widest">Selector Bluetooth</p>
+        <button onclick="connectBluetooth()" class="w-full flex items-center gap-3 p-3 bg-sonic-gray rounded-xl hover:bg-sonic-neon hover:text-black transition text-left">
+          <span class="material-symbols-outlined">router</span><div class="flex-1"><p class="font-bold">Buscar Mascara Mandalorian BLE</p><p class="text-xs opacity-70">Abrir selector Bluetooth</p></div><span class="material-symbols-outlined">chevron_right</span>
+        </button>
+        
+      </div>
+      <button onclick="toggleConnection(false)" class="text-sonic-neon font-bold text-sm">Cancelar</button>
+    </div>
+  </div>
+
+  <div id="state-connected" class="card p-4">
+    <div class="flex items-center gap-4">
+      <div class="relative w-16 h-16 bg-sonic-gray rounded-xl flex items-center justify-center"><span class="material-symbols-outlined text-sonic-neon text-3xl">router</span><div class="absolute -bottom-1 -right-1 w-4 h-4 bg-sonic-neon rounded-full border-2 border-sonic-surface"></div></div>
+      <div class="flex-1"><div class="flex items-center gap-2"><div class="w-2 h-2 bg-sonic-neon rounded-full"></div><span class="text-xs font-bold text-sonic-neon uppercase tracking-widest">Conectado</span></div><h3 id="connected-device-name" class="font-bold">Mascara Mandalorian BLE</h3><p id="connected-device-ip" class="text-sonic-muted text-sm">BLE conectado</p></div>
+      <button onclick="disconnectBluetooth()" class="border border-sonic-neon text-sonic-neon font-bold text-xs px-3 py-2 rounded-xl hover:bg-sonic-neon hover:text-black transition">DESVINCULAR</button>
+    </div>
+  </div>
+</section>
+
+<div id="control-canvas" class="flex flex-col gap-6">
+
+<section class="card overflow-hidden">
+  <div class="p-4 flex items-center gap-3">
+    <div class="w-10 h-10 bg-sonic-gray rounded-full flex items-center justify-center text-sonic-neon"><span class="material-symbols-outlined">music_note</span></div>
+    <div><h2 class="font-bold text-sonic-neon uppercase tracking-widest">MelodyStream</h2><p class="text-sonic-muted text-sm">Reproductor con video</p></div>
+  </div>
+
+  <div class="px-4 pb-4 space-y-4">
+    <div class="flex flex-wrap gap-2">
+      <button id="btn1" onclick="switchPlaylist(1)" class="px-4 py-2 rounded-full bg-sonic-neon text-black font-bold">Playlist 1</button>
+      <button id="btn2" onclick="switchPlaylist(2)" class="px-4 py-2 rounded-full bg-sonic-gray font-bold">Playlist 2</button>
+      <button id="btn3" onclick="switchPlaylist('añadidos')" class="px-4 py-2 rounded-full bg-sonic-gray font-bold">Añadidos</button>
+    </div>
+
+    <div class="w-full aspect-video rounded-2xl overflow-hidden bg-black">
+      <iframe id="yt" class="w-full h-full" src="" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+    </div>
+
+    <div class="bg-sonic-gray rounded-2xl p-4">
+      <p id="nowTitle" class="font-bold text-sonic-neon truncate">Now Playing</p>
+      <p id="nowArtist" class="text-sonic-muted text-sm truncate"></p>
+    </div>
+
+    <section id="searchSection" class="hidden bg-sonic-gray p-3 rounded-2xl">
+      <p class="text-sm text-sonic-muted mb-2">Pega un link de video, playlist, shorts, embed o solo el ID.</p>
+      <div class="flex gap-2">
+        <input id="searchInput" class="flex-1 bg-sonic-surface border border-sonic-gray rounded-xl px-3 py-2 outline-none focus:border-sonic-neon" placeholder="YouTube link">
+        <button onclick="addSong()" class="bg-sonic-neon text-black px-4 rounded-xl font-bold">Add</button>
+      </div>
+      <button onclick="clearQueue()" class="bg-red-500 text-white px-3 py-2 rounded-xl mt-2 font-bold">Clear List</button>
+    </section>
+
+    <section>
+      <h3 class="font-bold mb-2">Queue</h3>
+      <div id="queue" class="flex flex-col gap-2 max-h-72 overflow-y-auto no-scrollbar"></div>
+    </section>
+  </div>
+</section>
+
+<section class="card p-5">
+  <div class="flex justify-between items-center mb-8">
+    <div class="flex items-center gap-3"><div class="w-10 h-10 bg-sonic-gray rounded-full flex items-center justify-center text-sonic-neon"><span class="material-symbols-outlined">lightbulb</span></div><h2 class="font-bold text-sonic-neon uppercase tracking-widest">Luces</h2></div>
+    <label class="relative inline-flex items-center cursor-pointer"><input checked id="lightSwitch" onchange="updateLightsUIState(true)" type="checkbox" class="sr-only peer"><div class="w-11 h-6 bg-sonic-gray rounded-full peer peer-checked:bg-sonic-neon after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-full"></div></label>
+  </div>
+  <div class="flex flex-col items-center">
+    <div id="colorWheel" class="color-wheel-container"><div id="wheelSelector" class="color-selector"></div><div class="color-wheel-inner"><span id="lightbulbIcon" class="material-symbols-outlined text-[64px] light-glow text-[#FF0000]">lightbulb</span></div></div>
+    <div class="mt-8 text-center w-full"><p id="colorLabel" class="text-xs uppercase font-bold tracking-[0.15em] text-sonic-muted mb-2">Color seleccionado</p><span id="colorName" class="font-bold text-2xl block h-8 text-[#FF0000]">Carmesí Intenso</span>
+      <div class="flex justify-center gap-3 mt-6"><button onclick="selectShow(1)" class="show-btn flex-1 bg-sonic-neon text-black py-2 px-4 rounded-xl font-bold active:scale-95 transition">Show 1</button><button onclick="selectShow(2)" class="show-btn flex-1 bg-sonic-gray py-2 px-4 rounded-xl font-bold active:scale-95 transition">Show 2</button><button onclick="selectShow(3)" class="show-btn flex-1 bg-sonic-gray py-2 px-4 rounded-xl font-bold active:scale-95 transition">Show 3</button></div>
+    </div>
+  </div>
+</section>
+
+</div>
+</main>
+
+<script>
+const playlists={
+  1:[
+    {title:"Main Title",artist:"Star Wars",id:"e9lapdvLSGw"},
+    {title:"The Mandalorian",artist:"Ludwig Göransson",id:"2YDKxcdIXBs"},
+    {title:"The Imperial March (Darth Vader's Theme)",artist:"Star Wars", id:"vsMWVW4xtwI"},
+    {title:"Cantina Band",artist:"Star Wars",id:"EsvfptdFXf4"}
+  ],
+  2:[
+    {title:"Feliz Cumpleaños Original",artist:"Versión en español",id:"MP1G8wnLpSM"},
+    {title:"Cumpleaños Feliz",artist:"La Sonora de Tommy Rey",id:"sWfQ26Q27pY"},
+    {title:"Feliz Cumpleaños Mariachi",artist:"Happy Birthday",id:"Jguqnlymeuk"},
+    {title:"Feliz Cumpleaños",artist:"D. Chente",id:"fhKYVQT18xM"},
+    {title:"Cumpleaños Feliz",artist:"Sonora Palacios",id:"4t5uf5JuN2U"}
+  ],
+  añadidos:JSON.parse(localStorage.getItem("melody_added")||"[]")
+};
+let currentPlaylist=1,currentIndex=0,currentShow=1,isConnected=false,isDragging=false,currentHue=0;
+
+function setActiveButtons(){["btn1","btn2","btn3"].forEach(id=>{document.getElementById(id).className="px-4 py-2 rounded-full bg-sonic-gray font-bold"});if(currentPlaylist===1)document.getElementById("btn1").className="px-4 py-2 rounded-full bg-sonic-neon text-black font-bold";if(currentPlaylist===2)document.getElementById("btn2").className="px-4 py-2 rounded-full bg-sonic-neon text-black font-bold";if(currentPlaylist==="añadidos")document.getElementById("btn3").className="px-4 py-2 rounded-full bg-sonic-neon text-black font-bold"}
+function loadSong(index){const list=playlists[currentPlaylist];if(!list||!list[index])return;currentIndex=index;const song=list[index];const playlistIds=list.slice(index).map(item=>item.id).join(",");const origin=window.location.origin&&window.location.origin!=="null"?`&origin=${encodeURIComponent(window.location.origin)}`:"";document.getElementById("yt").src=`https://www.youtube.com/embed/${song.id}?autoplay=1&controls=1&playsinline=1&rel=0&modestbranding=1&playlist=${playlistIds}${origin}`;document.getElementById("nowTitle").innerText=song.title;document.getElementById("nowArtist").innerText=song.artist;renderQueue()}
+function loadPlaylist(){currentIndex=0;if(currentPlaylist==="añadidos"&&playlists.añadidos.length===0){document.getElementById("yt").src="about:blank";document.getElementById("nowTitle").innerText="Añadidos";document.getElementById("nowArtist").innerText="Tus canciones guardadas";renderQueue();return}loadSong(0)}
+function renderQueue(){const container=document.getElementById("queue");container.innerHTML="";const list=playlists[currentPlaylist];if(!list||list.length===0){container.innerHTML="<p class='text-sonic-muted'>No songs</p>";return}list.forEach((song,index)=>{const active=index===currentIndex?"bg-sonic-neon text-black":"bg-sonic-gray";container.innerHTML+=`<div onclick="loadSong(${index})" class="p-3 rounded-xl cursor-pointer ${active}"><b>${song.title}</b><br><small>${song.artist}</small></div>`})}
+function switchPlaylist(id){playlists.añadidos=JSON.parse(localStorage.getItem("melody_added")||"[]");currentPlaylist=id;currentIndex=0;document.getElementById("searchSection").classList.toggle("hidden",id!=="añadidos");setActiveButtons();loadPlaylist()}
+function getYoutubeID(url){url=url.trim();if(/^[a-zA-Z0-9_-]{11}$/.test(url))return url;try{const parsed=new URL(url);if(parsed.searchParams.has("v"))return parsed.searchParams.get("v");if(parsed.hostname.includes("youtu.be"))return parsed.pathname.substring(1).split(/[?&]/)[0];if(parsed.pathname.includes("/shorts/"))return parsed.pathname.split("/shorts/")[1].split("/")[0];if(parsed.pathname.includes("/embed/"))return parsed.pathname.split("/embed/")[1].split("/")[0]}catch(e){return null}return null}
+function getPlaylistID(url){try{const parsed=new URL(url.trim());return parsed.searchParams.get("list")}catch(e){return null}}
+function addSong(){const input=document.getElementById("searchInput").value.trim();if(!input)return;const videoId=getYoutubeID(input);const playlistId=getPlaylistID(input);if(!videoId&&!playlistId){alert("Link de YouTube no válido");return}if(videoId){if(playlists.añadidos.some(song=>song.id===videoId)){alert("Esta canción ya fue agregada.");return}playlists.añadidos.push({title:"Custom Song",artist:"User",id:videoId})}else if(playlistId){alert("Para playlists completas, pega un link que incluya video + list. YouTube no permite leer todos los videos sin API desde esta página.");return}localStorage.setItem("melody_added",JSON.stringify(playlists.añadidos));document.getElementById("searchInput").value="";switchPlaylist("añadidos")}
+function clearQueue(){if(currentPlaylist!=="añadidos")return;playlists.añadidos=[];localStorage.removeItem("melody_added");document.getElementById("yt").src="about:blank";document.getElementById("nowTitle").innerText="Añadidos";document.getElementById("nowArtist").innerText="Tus canciones guardadas";renderQueue()}
+
+let bluetoothDevice=null,gattServer=null,bleService=null,bleCharacteristic=null,lastRGBSend=0;
+const SERVICE_UUID='12345678-1234-1234-1234-123456789abc';
+const CHARACTERISTIC_UUID='abcd1234-5678-90ab-cdef-123456789abc';
+
+function sleep(ms){return new Promise(resolve=>setTimeout(resolve,ms))}
+
+async function connectBluetooth(){
+  try{
+    if(!navigator.bluetooth){alert("Bluetooth Web no soportado. Usa Chrome/Edge en PC o Android.");return}
+
+    document.getElementById('state-disconnected').classList.add('hidden');
+    document.getElementById('state-connected').classList.add('hidden');
+    document.getElementById('state-scanning').classList.remove('hidden');
+    document.querySelector('#state-scanning h3').innerText="Buscando dispositivo...";
+    document.querySelector('#state-scanning p').innerText="Selecciona tu ESP32 / Mascara Mandalorian BLE";
+
+    bluetoothDevice=await navigator.bluetooth.requestDevice({
+      acceptAllDevices:true,
+      optionalServices:[SERVICE_UUID]
+    });
+
+    bluetoothDevice.addEventListener('gattserverdisconnected',onDisconnected);
+    gattServer=await bluetoothDevice.gatt.connect();
+    bleService=await gattServer.getPrimaryService(SERVICE_UUID);
+    bleCharacteristic=await bleService.getCharacteristic(CHARACTERISTIC_UUID);
+
+    document.getElementById('connected-device-name').innerText=bluetoothDevice.name||"Mascara Mandalorian BLE";
+    document.getElementById('connected-device-ip').innerText="BLE conectado";
+    toggleConnection(true);
+    navigator.vibrate?.([100,50,100]);
+
+    await sendCommand("LIGHT_ON",true);
+    await sleep(80);
+    await sendCommand(`SHOW:${currentShow}`,true);
+    await sleep(80);
+    await sendCurrentColor(true);
+  }catch(error){
+    console.error(error);
+    alert("Error conectando Bluetooth: "+error.message);
+    onDisconnected(false);
+  }
+}
+
+function disconnectBluetooth(){
+  if(bluetoothDevice?.gatt?.connected){bluetoothDevice.gatt.disconnect()}
+  onDisconnected(false);
+}
+
+function onDisconnected(showAlert=true){
+  if(showAlert) alert("ESP32 desconectado");
+  bleCharacteristic=null;bleService=null;gattServer=null;bluetoothDevice=null;
+  toggleConnection(false);
+}
+
+async function sendCommand(command,silent=false){
+  if(!bleCharacteristic){if(!silent)alert("ESP32 no conectado");return}
+  try{
+    const encoder=new TextEncoder();
+    await bleCharacteristic.writeValue(encoder.encode(command));
+    console.log("Enviado:",command);
+  }catch(error){console.error(error);if(!silent)alert("Error enviando comando: "+error.message)}
+}
+
+function hslToRgb(h,s,l){
+  s/=100;l/=100;
+  const c=(1-Math.abs(2*l-1))*s;
+  const x=c*(1-Math.abs((h/60)%2-1));
+  const m=l-c/2;
+  let r=0,g=0,b=0;
+  if(h<60)[r,g,b]=[c,x,0];
+  else if(h<120)[r,g,b]=[x,c,0];
+  else if(h<180)[r,g,b]=[0,c,x];
+  else if(h<240)[r,g,b]=[0,x,c];
+  else if(h<300)[r,g,b]=[x,0,c];
+  else [r,g,b]=[c,0,x];
+  return {r:Math.round((r+m)*255),g:Math.round((g+m)*255),b:Math.round((b+m)*255)};
+}
+
+async function sendCurrentColor(force=false){
+  const now=Date.now();
+  if(!force&&now-lastRGBSend<60)return;
+  lastRGBSend=now;
+  if(!document.getElementById('lightSwitch').checked||currentShow===3)return;
+  const rgb=hslToRgb(currentHue,100,50);
+  await sendCommand(`RGB:${rgb.r},${rgb.g},${rgb.b}`,true);
+}
+
+function startScanning(){connectBluetooth()}
+function connectToDevice(){connectBluetooth()}
+
+function toggleConnection(connected){
+  const disc=document.getElementById('state-disconnected'),scan=document.getElementById('state-scanning'),conn=document.getElementById('state-connected'),canvas=document.getElementById('control-canvas'),wifiIcon=document.getElementById('wifi-icon'),list=document.getElementById('found-devices-list');
+  isConnected=connected;
+  if(connected){
+    disc.classList.add('hidden');scan.classList.add('hidden');conn.classList.remove('hidden');canvas.classList.remove('disabled-overlay');wifiIcon.innerText='bluetooth_connected';wifiIcon.classList.add('text-sonic-neon')
+  }else{
+    disc.classList.remove('hidden');scan.classList.add('hidden');conn.classList.add('hidden');canvas.classList.add('disabled-overlay');wifiIcon.innerText='bluetooth';list?.classList.add('hidden');document.querySelector('#state-scanning h3').innerText="Buscando dispositivo..."
+  }
+}
+
+async function selectShow(showNumber){currentShow=showNumber;await updateLightsUIState(true)}
+
+async function updateLightsUIState(sendToEsp=false){
+  const isLightOn=document.getElementById('lightSwitch').checked,wheel=document.getElementById('colorWheel'),colorNameEl=document.getElementById('colorName'),btns=document.querySelectorAll('.show-btn');
+  btns.forEach((btn,index)=>{btn.className=index+1===currentShow?"show-btn flex-1 bg-sonic-neon text-black py-2 px-4 rounded-xl font-bold active:scale-95 transition":"show-btn flex-1 bg-sonic-gray py-2 px-4 rounded-xl font-bold active:scale-95 transition"});
+  if(!isLightOn){
+    wheel.classList.add('wheel-disabled');colorNameEl.innerText="Apagado";colorNameEl.style.color="#a0a0a0";
+    if(sendToEsp)await sendCommand("LIGHT_OFF");
+    return;
+  }
+  if(currentShow===3){
+    wheel.classList.add('wheel-disabled');colorNameEl.innerText="Barrido Arcoíris";colorNameEl.style.color="#39FF14";
+    if(sendToEsp){await sendCommand("LIGHT_ON");await sleep(80);await sendCommand("SHOW:3")}
+  }else{
+    wheel.classList.remove('wheel-disabled');updateColorName(currentHue);
+    if(sendToEsp){await sendCommand("LIGHT_ON");await sleep(80);await sendCommand(`SHOW:${currentShow}`);await sleep(80);await sendCurrentColor(true)}
+  }
+  navigator.vibrate?.(40);
+}
+const wheel=document.getElementById('colorWheel'),selector=document.getElementById('wheelSelector'),bulb=document.getElementById('lightbulbIcon'),colorName=document.getElementById('colorName');
+function updateColorName(hue){let name="",color=`hsl(${hue},100%,50%)`;if(hue<15||hue>345)name="Carmesí Intenso";else if(hue<45)name="Naranja Cálido";else if(hue<75)name="Amarillo Sol";else if(hue<105)name="Verde Lima";else if(hue<165)name="Verde Esmeralda";else if(hue<195)name="Cian Eléctrico";else if(hue<255)name="Azul Zafiro";else if(hue<315)name="Violeta Profundo";else name="Magenta Vivo";if(document.getElementById('lightSwitch').checked&&currentShow!==3){colorName.innerText=name;colorName.style.color=color;bulb.style.color=color}}
+function handleColorInteraction(e){if(!document.getElementById('lightSwitch').checked||currentShow===3)return;const rect=wheel.getBoundingClientRect(),center={x:rect.left+rect.width/2,y:rect.top+rect.height/2},clientX=e.touches?e.touches[0].clientX:e.clientX,clientY=e.touches?e.touches[0].clientY:e.clientY,dx=clientX-center.x,dy=clientY-center.y,angle=Math.atan2(dy,dx)+Math.PI/2;currentHue=((angle*180)/Math.PI+360)%360;const radius=rect.width/2,posX=Math.sin(angle)*radius,posY=-Math.cos(angle)*radius;selector.style.left=`calc(50% + ${posX}px)`;selector.style.top=`calc(50% + ${posY}px)`;updateColorName(currentHue);sendCurrentColor(false)}
+wheel.addEventListener('mousedown',e=>{isDragging=true;handleColorInteraction(e)});window.addEventListener('mouseup',()=>{if(isDragging)sendCurrentColor(true);isDragging=false});window.addEventListener('mousemove',e=>{if(isDragging)handleColorInteraction(e)});wheel.addEventListener('touchstart',e=>{if(document.getElementById('lightSwitch').checked&&currentShow!==3){e.preventDefault();isDragging=true;handleColorInteraction(e)}});window.addEventListener('touchend',()=>{if(isDragging)sendCurrentColor(true);isDragging=false});window.addEventListener('touchmove',e=>{if(isDragging)handleColorInteraction(e)},{passive:false});
+selector.style.left='50%';selector.style.top='0px';setActiveButtons();loadPlaylist();updateLightsUIState(false);toggleConnection(false);
+</script>
+</body>
+</html>
